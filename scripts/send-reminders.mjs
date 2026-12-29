@@ -14,7 +14,7 @@
 //
 // Dry run without Firebase:  node scripts/send-reminders.mjs --selftest
 
-const APP_URL = 'https://sport-tracker-vb.web.app';
+const APP_URL = 'https://zirkel-vb.web.app';
 
 // The app stores each workout under the day it was done on in local time. The
 // runner's clock is UTC, so "today" has to be worked out for the user's zone.
