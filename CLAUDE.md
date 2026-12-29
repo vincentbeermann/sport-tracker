@@ -8,7 +8,7 @@ installed PWA. UI language: German (exercise names in English).
 
 - Live: <https://zirkel-vb.web.app>, version 21 since 2026-12-29. It is a
   second Hosting site (`zirkel-vb`) in the Firebase project `sport-tracker-vb`;
-  the old address <https://sport-tracker-vb.web.app> still serves the same app.
+  the old address <https://sport-tracker-vb.web.app> only redirects to it.
   The repository, the Firebase project and this folder keep the old name
   "sport".
 - Repo: `vincentbeermann/sport-tracker` (public).
@@ -161,8 +161,10 @@ export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 cd ~/Documents/passive/side-sport-webapp
 firebase deploy --only hosting --project sport-tracker-vb
 ```
-That deploys both Hosting sites listed in `firebase.json` (`zirkel-vb` and
-`sport-tracker-vb`), each with the same files and headers. A web address is its
+That deploys both Hosting sites listed in `firebase.json`: `zirkel-vb` serves
+`Code/public/`, and `sport-tracker-vb` (the old address, the project's default
+site, which cannot be deleted) redirects every path to the new address with a
+302 from `Code/moved/`. A web address is its
 own world in the browser: sign-in, settings, the running workout, the push
 permission and the installed app belong to one address and do not carry over.
 
@@ -171,19 +173,6 @@ together. Only with Vincent's explicit go-ahead. `deploy.sh` is the old GitHub
 Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
 ## Open
-- The old address still serves the app. Once Vincent uses the new one, the old
-  site can become a redirect (its own `hosting` entry with `redirects`), so
-  that only one address is in use.
-- Not testable from the Mac: the signals on a locked iPhone, and whether the
-  signal track pauses music that another app is playing. If it does, the switch
-  "Auch bei gesperrtem Telefon" under "Mehr" turns the track off.
-- Not checked after the deploy of version 19: Google sign-in and the writes to
-  the real Firestore, and the service worker (first install, and the update
-  from version 18 on the installed iPhone app). The built-in browser of the
-  Claude app cannot register a service worker on any site (it fails the same
-  way on the live 600 app), so this needs the phone or a normal browser.
-- `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
-  versions 1 and 2.
 - The reminder has not yet been started by the clock. A forced run sent a
   real push on 2026-12-29 (see the log), so sender, key and phone work; the
   first start by the Apps Script trigger is due Thursday 2026-12-31 around
@@ -225,6 +214,9 @@ also means signing in and switching the reminder on again.
   Checked: `signInWithRedirect` from the new address now reaches Google's
   sign-in page instead of failing.
   Vincent then signed in on the new address himself (his word, same evening).
+- "Die Sport-App kann dann weg" (Vincent): the old address now redirects
+  every path to the new one. Nothing was deleted; the push token that the old
+  installed app registered stays in Firestore until FCM reports it gone.
 
 ### 2026-12-29: version 21, renamed to Zirkel
 - Vincent asked for a rebranding: name "Zirkel", the look of the family with
