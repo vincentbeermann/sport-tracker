@@ -15,10 +15,6 @@
       {
         "source": "sw.js",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
-      },
-      {
-        "source": "firebase-messaging-sw.js",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
       }
     ]
   },
@@ -27,10 +23,11 @@
     "indexes": "firestore.indexes.json"
   },
   "emulators": {
-    "auth": { "port": 9099 },
-    "firestore": { "port": 8080 },
-    "hosting": { "port": 5055 },
-    "ui": { "enabled": true, "port": 4000 },
+    "auth": { "port": 9299 },
+    "firestore": { "port": 8282 },
+    "hub": { "port": 4420 },
+    "logging": { "port": 4520 },
+    "ui": { "enabled": false },
     "singleProjectMode": true
   }
 }

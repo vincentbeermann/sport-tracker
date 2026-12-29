@@ -1,5 +1,5 @@
 // Tiny user-settings store (localStorage), shared across modules.
-// Loaded before the modules so beep()/vibrate() can consult it.
+// Loaded before the modules so the signals can consult it.
 window.Settings = (function () {
   function get(key, def) {
     try {
@@ -14,6 +14,7 @@ window.Settings = (function () {
     get: get,
     set: set,
     soundOn: function () { return get('sound', true); },
-    vibrateOn: function () { return get('vibrate', true); },
+    // Play the signals as an audio track so they still sound on a locked phone.
+    lockSignalOn: function () { return get('lockSignal', true); },
   };
 })();

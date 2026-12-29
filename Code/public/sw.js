@@ -2,7 +2,7 @@
 // so deployed updates reach installed devices on the next launch. Precache uses
 // {cache:'reload'} so a new version never caches a stale (max-age) copy.
 
-const CACHE_VERSION = 'sport-firebase-v18';
+const CACHE_VERSION = 'sport-firebase-v19'; // keep in step with APP_VERSION in app.js
 const APP_SHELL = [
   './',
   'index.html',
@@ -13,17 +13,12 @@ const APP_SHELL = [
   'firebase-config.js',
   'firebase-init.js',
   'settings.js',
-  'messaging.js',
   'vendor/firebase-app-compat.js',
   'vendor/firebase-auth-compat.js',
   'vendor/firebase-firestore-compat.js',
-  'vendor/firebase-messaging-compat.js',
-  'modules/gym.js',
-  'modules/run.js',
-  'modules/yoga.js',
-  'modules/kb.js',
-  'modules/dashboard.js',
-  'modules/plan.js',
+  'modules/signal.js',
+  'modules/circuit.js',
+  'modules/more.js',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
