@@ -1,0 +1,42 @@
+name: Sport reminder
+
+# One question at about 18:00 Berlin time on Tuesday and Thursday, only if no
+# workout is stored for that day.
+#
+# There is no `schedule` here on purpose: GitHub starts scheduled runs hours
+# late, and in a public repository it switches a scheduled workflow off after
+# 60 days without activity (that silently killed the old reminder in August
+# 2026). The clock is a Google Apps Script time trigger (source:
+# scripts/wecker.gs in the takt repository) that starts this workflow through
+# the API. The script itself only sends on those two days from 14h Berlin
+# time, whatever starts it.
+#
+# Manual "Run workflow" follows the same rule; tick "force" to send now anyway
+# (for a test).
+#
+# This repository is public, so the logs of these runs are public too.
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send now, even outside Tue/Thu evening or after a workout (test)'
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install firebase-admin
+        run: npm install firebase-admin@^12
+      - name: Send reminder
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          REMINDER_FORCE: ${{ inputs.force }}
+        run: node scripts/send-reminders.mjs
