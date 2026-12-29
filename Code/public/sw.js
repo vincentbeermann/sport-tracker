@@ -2,7 +2,7 @@
 // so deployed updates reach installed devices on the next launch. Precache uses
 // {cache:'reload'} so a new version never caches a stale (max-age) copy.
 
-const CACHE_VERSION = 'sport-firebase-v20'; // keep in step with APP_VERSION in app.js
+const CACHE_VERSION = 'sport-firebase-v21'; // keep in step with APP_VERSION in app.js
 const APP_SHELL = [
   './',
   'index.html',
@@ -18,6 +18,10 @@ const APP_SHELL = [
   'vendor/firebase-auth-compat.js',
   'vendor/firebase-firestore-compat.js',
   'vendor/firebase-messaging-compat.js',
+  'vendor/fonts/cormorant-garamond-latin.woff2',
+  'vendor/fonts/cormorant-garamond-latin-ext.woff2',
+  'vendor/fonts/inter-latin.woff2',
+  'vendor/fonts/inter-latin-ext.woff2',
   'modules/signal.js',
   'modules/circuit.js',
   'modules/more.js',

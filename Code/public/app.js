@@ -1,7 +1,7 @@
-// Sport - SPA shell.
+// Zirkel - SPA shell.
 // Hash-based router. Each module is loaded as a separate file and registered here.
 
-window.APP_VERSION = '20'; // keep in step with CACHE_VERSION in sw.js
+window.APP_VERSION = '21'; // keep in step with CACHE_VERSION in sw.js
 
 const view = document.getElementById('view');
 const screenTitle = document.getElementById('screen-title');

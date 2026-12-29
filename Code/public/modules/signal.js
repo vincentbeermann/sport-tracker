@@ -1,4 +1,4 @@
-// Sport -- Signals for the circuit timer (ported from Bell in the 600 app).
+// Zirkel -- Signals for the circuit timer (ported from Bell in the 600 app).
 //
 // One set of short tones, two ways to hear them:
 //
@@ -199,7 +199,7 @@ window.Signal = (function () {
         if (navigator.mediaSession && window.MediaMetadata) {
           navigator.mediaSession.metadata = new MediaMetadata({
             title: opts.title || 'Zirkel',
-            artist: 'Sport',
+            artist: 'Workout',
             artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }],
           });
         }

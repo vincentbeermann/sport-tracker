@@ -3,21 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#05060a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Sport">
+  <meta name="apple-mobile-web-app-title" content="Zirkel">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>Sport</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+  <title>Zirkel</title>
+  <link rel="preload" href="vendor/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1 id="screen-title">Sport</h1>
+    <h1 id="screen-title">Zirkel</h1>
     <button id="btn-signout" type="button" title="Abmelden" aria-label="Abmelden" style="display:none">⎋</button>
   </header>
 
@@ -26,17 +25,17 @@
   <!-- Login gate: covers the app until the user signs in (cross-device sync). -->
   <div id="auth-overlay" role="dialog" aria-modal="true" aria-label="Anmelden">
     <div class="auth-card">
-      <div class="auth-logo">🏋️</div>
-      <h2>Sport</h2>
-      <p>Melde dich an, um den Zirkel-Timer zu öffnen.</p>
+      <img class="auth-logo" src="icon-192.png" alt="">
+      <h2>Zirkel</h2>
+      <p>Melde dich an, um den Timer zu öffnen.</p>
       <button id="btn-login" type="button">Mit Google anmelden</button>
       <p id="auth-who" class="auth-who"></p>
     </div>
   </div>
 
   <nav id="tabbar">
-    <a href="#zirkel" data-route="zirkel" data-icon="🔔"><span>Zirkel</span></a>
-    <a href="#mehr"   data-route="mehr"   data-icon="⚙️"><span>Mehr</span></a>
+    <a href="#zirkel" data-route="zirkel" data-icon="◌"><span>Zirkel</span></a>
+    <a href="#mehr"   data-route="mehr"   data-icon="≡"><span>Mehr</span></a>
   </nav>
 
   <!-- Firebase SDK (vendored locally so the PWA stays offline-capable) -->

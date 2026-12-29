@@ -1,16 +1,55 @@
+/* Zirkel -- circuit timer. Same dark base and type as 600 and Takt, with a
+   warm coral accent. */
+
+/* Fonts are served from the app itself (variable woff2, OFL): no third-party
+   request, and the type is there offline. */
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('vendor/fonts/cormorant-garamond-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('vendor/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('vendor/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('vendor/fonts/inter-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
-  --bg: #0a0a0a;
-  --bg-elev: #161616;
-  --bg-elev-2: #1f1f1f;
-  --border: #2a2a2a;
-  --text: #f4f4f4;
-  --text-dim: #9a9a9a;
-  --accent: #e8ff47;
-  --accent-dim: #b8cf30;
-  --info: #47c8ff;
-  --danger: #ff5b5b;
-  --radius: 12px;
-  --radius-lg: 18px;
+  --bg: #05060a;
+  --bg-elev: #0e1018;
+  --bg-elev-2: #161a24;
+  --border: #1f242f;
+  --text: #eef1f5;
+  --text-dim: #7e8694;
+  --text-dimmer: #4a515d;
+  --accent: #ff9e88;        /* warm coral */
+  --accent-dim: #b06a5a;
+  --info: #8fb8ff;
+  --danger: #ff4f64;
+  --radius: 14px;
+  --radius-lg: 22px;
   --gap: 16px;
   --tabbar-h: 64px;
   --header-h: 56px;
@@ -26,24 +65,24 @@ html, body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: 'Barlow', system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
 }
 
 h1, h2, h3, h4 {
-  font-family: 'Barlow Condensed', system-ui, sans-serif;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0;
   margin: 0 0 0.5em;
-  text-transform: uppercase;
 }
 
-h1 { font-size: 24px; }
-h2 { font-size: 22px; }
-h3 { font-size: 18px; }
+h1 { font-size: 28px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
 
 a {
   color: var(--accent);
@@ -51,16 +90,15 @@ a {
 }
 
 button, .btn {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 18px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 14px 24px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  padding: 13px 22px;
   border: none;
   border-radius: var(--radius);
   background: var(--accent);
-  color: #0a0a0a;
+  color: #05060a;
   cursor: pointer;
   transition: transform 0.1s ease, opacity 0.15s ease;
 }
@@ -116,7 +154,8 @@ header {
 header h1 {
   margin: 0;
   font-size: 22px;
-  color: var(--accent);
+  color: var(--text);
+  letter-spacing: 0.04em;
 }
 
 main {
@@ -204,13 +243,13 @@ main {
   background: var(--bg-elev);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 20px;
+  padding: 22px;
   margin-bottom: var(--gap);
 }
 
 .card h3 {
   margin-top: 0;
-  color: var(--accent);
+  color: var(--text);
 }
 
 .muted {
@@ -242,40 +281,24 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  color: var(--text-dim);
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 3px;
+  color: var(--text-dimmer);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   position: relative;
 }
 
 #tabbar a::before {
   content: attr(data-icon);
-  font-size: 22px;
-  filter: grayscale(0.5);
+  font-size: 20px;
+  line-height: 1.2;
 }
 
 #tabbar a.active {
   color: var(--accent);
-}
-
-#tabbar a.active::before {
-  filter: none;
-}
-
-#tabbar a.active::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 32px;
-  height: 2px;
-  background: var(--accent);
-  border-radius: 0 0 2px 2px;
 }
 
 ul.cues {
@@ -473,17 +496,18 @@ ul.cues li {
 .stepper-val {
   min-width: 84px;
   text-align: center;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 22px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .circuit-start {
   width: 100%;
-  margin-top: 16px;
-  padding: 18px 24px;
-  font-size: 22px;
+  margin-top: 18px;
+  padding: 17px 24px;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .exercise-info {
@@ -504,18 +528,18 @@ ul.cues li {
 .exercise-info summary::-webkit-details-marker { display: none; }
 
 .exercise-num {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
   color: var(--accent);
   min-width: 14px;
 }
 
 .exercise-name {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 20px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 .exercise-gear {
@@ -547,10 +571,10 @@ body.running main {
 .circuit-meta {
   display: flex;
   justify-content: space-between;
-  font-family: 'Barlow Condensed', sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 15px;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-dim);
 }
 
@@ -581,9 +605,8 @@ body.running main {
 .circuit-stage.paused { opacity: 0.6; }
 
 .circuit-badge {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 4px 12px;
@@ -591,15 +614,13 @@ body.running main {
   background: var(--bg-elev-2);
 }
 
-.circuit-stage-work .circuit-badge { background: var(--accent); color: #0a0a0a; }
-.circuit-stage-rest .circuit-badge { background: var(--info); color: #0a0a0a; }
+.circuit-stage-work .circuit-badge { background: var(--accent); color: #05060a; }
+.circuit-stage-rest .circuit-badge { background: var(--info); color: #05060a; }
 
 .circuit-exercise {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 36px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 40px;
+  font-weight: 600;
   line-height: 1.1;
 }
 
@@ -610,10 +631,10 @@ body.running main {
 }
 
 .circuit-timer {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 104px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 116px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
   line-height: 1;
 }
 
@@ -675,12 +696,15 @@ body.running main {
 .circuit-controls button {
   flex: 1 1 0;
   min-width: 0;
-  padding: 16px 4px;
-  font-size: 17px;
+  padding: 16px 2px;
+  font-size: 14px;
+  letter-spacing: 0;
 }
 
+/* Coral is the accent here, so "really end?" is filled, not just red text. */
 .circuit-controls button.armed {
-  color: var(--danger);
+  background: var(--danger);
+  color: #05060a;
   border-color: var(--danger);
 }
 
@@ -689,9 +713,10 @@ body.running main {
 .circuit-done { text-align: center; }
 
 .circuit-done-min {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-size: 56px;
-  font-weight: 700;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 60px;
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
   color: var(--accent);
   margin: 12px 0 4px;
 }
@@ -716,14 +741,12 @@ body.running main {
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   background: var(--accent);
-  color: #0a0a0a;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 12px 24px;
+  color: #05060a;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 12px 22px;
   border-radius: 999px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
   opacity: 0;
   transition: opacity 0.25s, transform 0.25s;
   z-index: 100;
@@ -768,9 +791,11 @@ body.running main {
 }
 
 #auth-overlay .auth-logo {
-  font-size: 48px;
-  line-height: 1;
-  margin-bottom: 8px;
+  display: block;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
 }
 
 #auth-overlay h2 {

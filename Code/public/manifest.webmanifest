@@ -1,13 +1,13 @@
 {
-  "name": "Sport",
-  "short_name": "Sport",
+  "name": "Zirkel",
+  "short_name": "Zirkel",
   "description": "Zirkel-Timer: Kettlebell, Ringe, Hangboard.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
   "icons": [
     {
       "src": "icon-192.png",

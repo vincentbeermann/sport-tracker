@@ -37,7 +37,7 @@ window.MoreModule = (function () {
     } else if (perm === 'granted') {
       status = 'Auf diesem Gerät an. ' + what;
     } else if (perm === 'denied') {
-      status = 'In den Systemeinstellungen blockiert. Erlaube dort Mitteilungen für Sport.';
+      status = 'In den Systemeinstellungen blockiert. Erlaube dort Mitteilungen für Zirkel.';
     } else {
       status = what;
     }
