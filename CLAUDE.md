@@ -174,9 +174,12 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 - The icons and the fonts from the Google CDN are still those of the tracker.
 - `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
   versions 1 and 2.
-- The reminder has never sent a real push in this form. The secret
-  `FCM_SERVICE_ACCOUNT` dates from 2026-06-19; whether its key still works
-  shows on the first forced run of `reminder.yml`.
+- The reminder has not yet been started by the clock. A forced run sent a
+  real push on 2026-12-29 (see the log), so sender, key and phone work; the
+  first start by the Apps Script trigger is due Thursday 2026-12-31 around
+  18:00. If nothing comes although no workout is stored, look for a
+  `workflow_dispatch` run of `reminder.yml` at that time: none means the clock
+  (token or `setup()`), a run with `sent=0` means the token on the phone.
 
 ## Log
 
@@ -202,6 +205,11 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
   cover this repository, `wecker.gs` must be pasted and `setup()` run again,
   and the reminder must be switched on under "Mehr" in the installed app. No
   run of `reminder.yml` has happened yet.
+- Later that evening Vincent reported the three steps done. A forced run of
+  `reminder.yml` found one device, `sent=1`, no failure, and the push arrived
+  on his iPhone. The key behind `FCM_SERVICE_ACCOUNT` (from 2026-06-19) still
+  works. The steps on the clock side are his word; they cannot be read from
+  the Mac.
 
 ### 2026-12-29: version 19, circuit timer
 - Reworked from a four-module tracker into a guided circuit timer. Vincent
