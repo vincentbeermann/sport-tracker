@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -27,43 +27,39 @@
   <div id="auth-overlay" role="dialog" aria-modal="true" aria-label="Anmelden">
     <div class="auth-card">
       <div class="auth-logo">🏋️</div>
-      <h2>Sport Tracker</h2>
-      <p>Melde dich an, um deine Einheiten geräteübergreifend zu synchronisieren.</p>
+      <h2>Sport</h2>
+      <p>Melde dich an, um den Zirkel-Timer zu öffnen.</p>
       <button id="btn-login" type="button">Mit Google anmelden</button>
       <p id="auth-who" class="auth-who"></p>
     </div>
   </div>
 
   <nav id="tabbar">
-    <a href="#run"       data-route="run"       data-icon="🏃"><span>Run</span></a>
-    <a href="#yoga"      data-route="yoga"      data-icon="🧘"><span>Yoga</span></a>
-    <a href="#kb"        data-route="kb"        data-icon="🔔"><span>KB</span></a>
-    <a href="#gym"       data-route="gym"       data-icon="🏋️"><span>Gym</span></a>
-    <a href="#dashboard" data-route="dashboard" data-icon="📊"><span>Dash</span></a>
+    <a href="#zirkel" data-route="zirkel" data-icon="🔔"><span>Zirkel</span></a>
+    <a href="#mehr"   data-route="mehr"   data-icon="⚙️"><span>Mehr</span></a>
   </nav>
 
   <!-- Firebase SDK (vendored locally so the PWA stays offline-capable) -->
   <script src="vendor/firebase-app-compat.js"></script>
   <script src="vendor/firebase-auth-compat.js"></script>
   <script src="vendor/firebase-firestore-compat.js"></script>
-  <script src="vendor/firebase-messaging-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="firebase-init.js"></script>
-  <script src="messaging.js"></script>
   <script src="settings.js"></script>
 
   <script src="storage.js"></script>
   <script src="exercises.js"></script>
-  <script src="modules/gym.js"></script>
-  <script src="modules/run.js"></script>
-  <script src="modules/yoga.js"></script>
-  <script src="modules/kb.js"></script>
-  <script src="modules/dashboard.js"></script>
-  <script src="modules/plan.js"></script>
+  <script src="modules/signal.js"></script>
+  <script src="modules/circuit.js"></script>
+  <script src="modules/more.js"></script>
   <script src="app.js"></script>
   <script>
-    // Register service worker for offline / install
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && window.USE_EMULATOR) {
+      // Local dev: no service worker (its cache would serve stale files after
+      // every edit). Remove any that an earlier local session left behind.
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister()));
+      if (window.caches) caches.keys().then(ks => ks.forEach(k => caches.delete(k)));
+    } else if ('serviceWorker' in navigator) {
       // Auto-update: reload once when a new SW takes control after a deploy,
       // so the latest version shows without a manual relaunch. Guarded so the
       // first install (no prior controller) doesn't reload.
@@ -71,6 +67,9 @@
         let refreshing = false;
         navigator.serviceWorker.addEventListener('controllerchange', () => {
           if (refreshing) return;
+          // Never reload under a running workout: the new version simply
+          // loads on the next launch.
+          if (window.CircuitModule && window.CircuitModule.isActive()) return;
           refreshing = true;
           location.reload();
         });
@@ -79,6 +78,11 @@
         navigator.serviceWorker.register('sw.js').catch(err => {
           console.warn('SW registration failed:', err);
         });
+        // Push reminders were removed on 2026-12-29: drop the messaging worker
+        // that earlier versions registered for them.
+        navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => {
+          if (r.scope.indexOf('firebase-cloud-messaging-push-scope') !== -1) r.unregister();
+        })).catch(() => {});
       });
     }
   </script>

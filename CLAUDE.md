@@ -1,96 +1,164 @@
 # side-sport-webapp
 
 ## Overview
+"Sport" is Vincent's circuit timer for strength training at home: kettlebell
+(20 kg), gymnastic rings, hangboard, twice a week. All exercises of a round back
+to back, then a rest, then the next round. He uses it on an iPhone as an
+installed PWA. UI language: German (exercise names in English).
 
-Local training tracking web app for personal daily use. Not a product -- just for Vincent. Tracks 4x/week training across four modules: Running, Yoga, Kettlebell HIIT (20kg, at home), and Gym (full body, compound lifts). Generates weekly reflection insights and a dashboard view of training history.
+- Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`).
+  The live site still runs version 18, the old tracker. Version 19 (this
+  rework) is on the branch `circuit-timer`, not pushed, not deployed.
+- Repo: `vincentbeermann/sport-tracker` (public).
+- Side project, not research. Build when there is appetite.
 
-See `README.md` for the full feature spec / briefing.
+## Design contract
+- **A tool for the act, not a log.** Vincent on 2026-12-29: tracking, streaks
+  and statistics never helped him; the old tracker fell asleep in mid-2026,
+  while the meditation app 600 survived because it is used during the sit
+  (timer and bell). So: no dashboard, no streak, no heatmap, no set logger, no
+  reminders, no planner. Do not add them back.
+- Planning and the weekly overview live in `side-goals` ("Takt"). Nothing of
+  that is duplicated here.
+- A workout must survive a reload and a locked phone, and no signal may sound
+  twice.
 
-## Status
+## Architecture (version 19)
+No build step. Vanilla JS, one global per file, loaded by `index.html` in order.
 
-- **Phase:** v2 built (PWA, 2026-04-06) -- ready for first install + real use
-- **Priority:** medium
-- **Target users:** Vincent (single-user, on-phone only)
-- **Deadline:** none
+```
+Code/
+  dev-server.mjs          Local dev: serves public/ + proxies the emulators (not deployed)
+  public/
+    index.html            Shell, script order, service-worker registration
+    app.js                Hash router (zirkel, mehr), toast, APP_VERSION
+    storage.js            window.api: createSession, exportAll, one-time localStorage migration
+    exercises.js          window.EXERCISES (gear, cues, animation key) and window.CIRCUIT (the round, start values)
+    settings.js           window.Settings: device-local values (sound, lockSignal, circuit)
+    firebase-config.js    Web config; USE_EMULATOR = true on localhost
+    firebase-init.js      Auth (Google), Firestore with offline persistence, login overlay
+    sw.js                 Offline cache. CACHE_VERSION must match APP_VERSION; list new files in APP_SHELL
+    modules/
+      signal.js           window.Signal: the tones, live and as a pre-rendered track (ported from Bell in 600)
+      circuit.js          Main screen: setup, running workout, done; segment queue, persistence
+      more.js             "Mehr": sound switches, sound test, export
+    vendor/               Firebase compat SDK (app, auth, firestore)
+  legacy/                 The Express server of version 1. Unused.
+firestore.rules           /users/{uid}/{collection}/{docId}: owner only
+```
 
-## v2 = Progressive Web App (2026-04-06)
+### The circuit
+Agreed with Vincent on 2026-12-29, defined in `exercises.js`:
+KB Swing, Ring Row, Goblet Squat, Ring Push-up, Dead Hang, KB Clean & Press
+(one side per half). Start values: 3 rounds, 40 s work, 15 s change of
+equipment, 2 min rest between rounds, 10 s countdown, no warm-up block. That is
+36 segments and 19:55 in total. Rounds and the three times can be changed on
+the start screen and are remembered on the device (`settings:circuit`). The
+exercises themselves are changed in `exercises.js`.
 
-The app is now a **client-only PWA**. No server, no network, runs on the phone offline. Replaced v1's Express + JSON-file architecture because Vincent needed to use it at the gym (where the Mac isn't reachable).
+### How a workout works
+- `buildSegments()` builds the whole queue at Start: `ready` (countdown), then
+  per exercise `work`, with a `change` before every further exercise and a
+  `rest` before every further round. Each lead-in segment already names the
+  exercise it leads into. This is the segment queue of the former kettlebell
+  module, extended by rounds.
+- The running workout is written to localStorage (`sport-active-circuit`) and
+  the time is always derived from the wall clock; the current segment is where
+  the clock is in the queue. A reload, a killed app or a locked phone cannot
+  lose it. Pausing accumulates paused time; skipping moves the clock's origin
+  back by what was left of the segment.
+- While a workout runs, the router stays on the timer, header and tab bar are
+  hidden, the screen is kept awake, and the service worker does not reload the
+  page.
+- "Beenden" asks once on the button itself ("Sicher?", 3 s) instead of a dialog.
+- If the clock ran out while the app was closed, the workout counts as finished
+  on the next launch.
 
-- **Storage:** `localStorage` under key `sport-tracker-v1`. `Code/public/storage.js` provides the same `window.api` shape as the old fetch-based version (createSession, patchSession, getStats, exportAll, importAll, wipeAll, etc.) so module code didn't have to change.
-- **Service Worker:** `Code/public/sw.js` cache-first for app shell, network-first for navigation. Cache version key `sport-v1`.
-- **Manifest:** `Code/public/manifest.webmanifest`, standalone display, dark theme, 192/512 icons.
-- **Install flow:** Run `Code/serve.sh` once on the Mac (in same Wi-Fi as phone), open phone URL in Safari, Add to Home Screen. After that the app runs offline forever.
-- **Backups:** Dashboard has a Daten card with Export (downloads JSON), Import (merge or replace), Wipe (with two confirms).
-- **Legacy v1 server:** Kept under `Code/legacy/` (server.js, package.json, node_modules, old Data/workouts.json). README in legacy/ explains how to resurrect it for sync.
+### Signals with the phone locked
+An iPhone stops JavaScript timers and Web Audio when it locks, but a playing
+`<audio>` element keeps going. So at Start, `Signal.startTrack()` builds one WAV
+(8 kHz mono, silence with every tone at its offset, about 19 MB for 20 minutes)
+and plays it. The timer asks `Signal.covers(t)` before playing a signal live, so
+nothing sounds twice; if the track is not playing (setting off, autoplay
+refused, after a reload) the live Web Audio tone is the fallback. Pause, resume
+and skip rebuild the track from the current position. After a reload a button
+asks for one tap, because audio needs a gesture.
 
-## What's built (all of v1 + v2 changes)
+Tones: three ticks before every start, a high tone at the start of work, a low
+tone at its end, a double tone for the change of sides, three rising tones at
+the end.
 
-All 7 build steps complete in one autonomous session, then refactored to PWA in a follow-up session.
+### Data (`users/{uid}/sessions/{id}`)
+A finished workout writes one document, nothing in the app reads it back:
+```js
+{ date: 'YYYY-MM-DD' (LOCAL day), ts: epoch ms of the Start tap,
+  module: 'circuit', duration: minutes, completed: true | false }
+```
+Ended by hand within the first minute: nothing is written. Documents of the old
+tracker (`module` run / yoga / kb / gym, with `sets`, `notes`, `variant`,
+`distance`), `meta/plan` and `pushTokens` are still in Firestore, untouched and
+no longer shown. "Mehr" can export all sessions as JSON. The app has no way to
+delete data.
 
-- **Frontend shell (Code/public/):** Hash router, dark theme, Barlow / Barlow Condensed, accent #e8ff47, secondary #47c8ff, mobile-first with safe-area-insets, bottom tab bar, fade transitions, toast helper, PWA-installable.
-- **Gym module:** Variant A (squat focus) / B (deadlift focus) picker. Per-exercise expandable detail panel with 2-4 coaching cues + a CSS-only movement animation (squat / deadlift / row / pullup / press / dip / rollout / leg-raise / plank). Set logger with auto-save (debounced 250ms), per-set delete, weight pre-fill from previous set.
-- **Running module:** Two info cards (Steady State / Intervals) you tap to select, then a log form with duration / distance / notes.
-- **Yoga module:** Inspiration list (Cat-Cow → Savasana) + duration + free-text log.
-- **Kettlebell HIIT module:** Variant A (Power & Push EMOM) or B (Grind & Carry intervals). Builds a segment queue (`ready` → `work` → `rest`) covering warm-up + main rounds + finisher (~33 min total per workout). Date.now()-based timer (drift-free over 30+ min). Pause/skip/end controls. Web Audio beep on transitions. Auto-logs on completion.
-- **Dashboard:** Default route. Streak count, total sessions, last 7 days. 90-day calendar heatmap (color-coded by module). Per-module breakdown with last session summary. Data management card (export / import / wipe).
+## Local development
+```sh
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+cd ~/Documents/passive/side-sport-webapp
+firebase emulators:exec --only auth,firestore --project demo-sport-tracker 'node Code/dev-server.mjs'
+```
+Then open <http://localhost:5058> (as a preview: `preview_start {name:
+"sport-emu"}`, config in `.claude/launch.json`, which is not in git and is only
+found by a session that started in this folder; otherwise run the command above
+in the background and open the URL). Emulator
+ports are 9299 (Auth) and 8282 (Firestore) so they do not collide with 600 or
+Takt. On localhost the login button signs in an anonymous test user and no
+service worker is registered. Emulator data is gone when the server stops.
 
-## Smoke tests done
+After edits: `node --check` every changed JS file. A typographic quote inside a
+JS string kills the whole script silently.
 
-- All static asset routes return 200 from `python3 -m http.server` (14 files including SW, manifest, icons)
-- All JS files pass `node --check` (9 files including storage.js, sw.js)
-- Cross-check: every exercise referenced in GYM_WORKOUTS has an entry in EXERCISES (12 / 12)
-- KB segment builder produces 70 / 90 segments for variants A / B (~33 min each)
-- Full E2E test of storage layer with mocked localStorage: create, patch, get stats, export, wipe, import (replace), import (merge with skip), wipe (verified `node` reproduction)
-- Verified no remaining `fetch('/api/...')` calls in production code; only SW retains fetch (correctly)
+## Deploy
+```sh
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+cd ~/Documents/passive/side-sport-webapp
+firebase deploy --only hosting --project sport-tracker-vb
+```
+Before deploying: bump `APP_VERSION` (app.js) and `CACHE_VERSION` (sw.js)
+together. Only with Vincent's explicit go-ahead. `deploy.sh` is the old GitHub
+Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
-## Not tested in v2
+## Open
+- Not testable from the Mac: the signals on a locked iPhone, and whether the
+  signal track pauses music that another app is playing. If it does, the switch
+  "Auch bei gesperrtem Telefon" under "Mehr" turns the track off.
+- The icons and the fonts from the Google CDN are still those of the tracker.
+- `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
+  versions 1 and 2.
+- The GitHub Actions secret `FCM_SERVICE_ACCOUNT` and the service-account key
+  behind it are no longer used by anything and can be removed by Vincent.
 
-- **Actual install on iPhone Safari** -- requires manual user action (Vincent has not run serve.sh yet)
-- **Service Worker behavior on http:// LAN IP** -- iOS Safari may refuse SW install on non-https, non-localhost. Fallback if so: GitHub Pages.
-- Visual / responsive layout on actual phone
-- Long-running KB timer in real workout (>30 min)
-- localStorage quota limits (probably 5-10 MB on Safari, plenty for years of session data)
-- Backup/restore round-trip in real Safari (tested only via node mock)
+## Log
 
-## Tech Stack
+### 2026-12-29: version 19, circuit timer (branch `circuit-timer`, local only)
+- Reworked from a four-module tracker into a guided circuit timer. Vincent
+  chose the six exercises, 40 s / 15 s, 3 rounds with 2 min rest, no warm-up,
+  and to store date and duration of a finished workout.
+- Removed with his okay: Gym, Running and Yoga modules, dashboard (streak,
+  totals, heatmap, per-module breakdown, trend, personal bests), set logger,
+  weekly planner, push reminders (client, messaging service worker, sender
+  script, cron workflow). The cron had already been switched off by GitHub for
+  inactivity since 2026-08-22.
+- Ported from 600: running state in localStorage, wall-clock time, signals as a
+  pre-rendered audio track.
+- Tested in the local emulator at phone size: a full default workout in real
+  time, pause, skip, end, reload mid-workout, the stored document, the content
+  of the signal track. See "Open" for what could not be tested.
 
-- **Server:** Node.js + Express
-- **Frontend:** Vanilla HTML/CSS/JS (no framework, single-page-app feel)
-- **Persistence:** JSON file (`./Data/workouts.json`)
-- **Runtime:** localhost:3000
-- **Dependencies:** express only -- keep it minimal
-- **Design:** Dark theme, Barlow / Barlow Condensed (Google Fonts), accent #e8ff47, secondary #47c8ff
-- **Mobile-friendly:** used on phone during workouts
+### 2026-06-18 to 2026-06-23
+- Moved from localStorage + GitHub Pages to Firebase (hosting, Firestore, Google
+  sign-in), push reminders via FCM, weekly planner, token auto-refresh.
 
-## Goals
-
-- **Daily-use friction-free tracking:** open app, pick module, log session in seconds
-- **Module-specific UX:** each training type gets the screens it needs (timer for HIIT, set logger for gym, free text for yoga, structured options for running)
-- **Reflection:** dashboard surfaces weekly streak, sessions per module, last session per module, calendar timeline
-- **Local-first:** no cloud, no auth, no accounts -- just one JSON file
-- **Calendar integration:** training schedule planned into Sport calendar each week (Diane sends Sunday heads-up)
-
-## Modules
-
-1. **Running** -- info screens (steady state vs. intervals) + log screen
-2. **Yoga** -- inspiration list + free-text log
-3. **Kettlebell HIIT** -- guided timer workout (Variant A: Power & Push EMOM, Variant B: Grind & Carry intervals), auto-logged
-4. **Gym** -- compound full body 3x6 (Variant A: squat focus, Variant B: deadlift focus), set logger, exercise detail panels with coaching cues + CSS-animated movement patterns
-
-## Build Order
-
-1. Server setup (Express + JSON read/write endpoints)
-2. Navigation shell (4 modules + Dashboard, SPA routing)
-3. Gym module (most complex -- exercise view, set logger, animations)
-4. Running module
-5. Yoga module
-6. KB module (timer engine)
-7. Dashboard (calendar, stats, streak)
-
-## Notes
-
-- This is a side project, not research. No publication, no co-authors.
-- Build when there's appetite -- not on a deadline.
-- All exercise programming has been pre-spec'd in README -- no need to redesign workouts during build.
-- `~/Documents` is symlinked from `~/Library/Mobile Documents/com~apple~CloudDocs/Documents` (iCloud Drive sync). Both paths point to the same files. Always use the canonical `~/Documents/...` path -- there is only one copy.
+### 2026-04-06
+- Versions 1 and 2: Express server with a JSON file, then a client-only PWA with
+  localStorage. Four modules (Running, Yoga, Kettlebell HIIT, Gym) and a
+  dashboard.

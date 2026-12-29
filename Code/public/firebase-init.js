@@ -18,9 +18,15 @@
   // Emulator wiring MUST happen before Firestore is otherwise "started"
   // (enablePersistence counts as starting it), so connect the emulators first.
   if (window.USE_EMULATOR) {
-    auth.useEmulator('http://127.0.0.1:9099', { disableWarnings: true });
-    db.useEmulator('127.0.0.1', 8080);
-    console.info('[firebase] using local emulator suite');
+    // Local dev only. Port 5058 = Code/dev-server.mjs, which proxies both
+    // emulators under this same origin (embedded preview browsers block
+    // cross-origin GETs to other local ports, which breaks Firestore's channel).
+    // Any other local port talks to the emulators directly.
+    var viaProxy = location.port === '5058';
+    db.settings({ experimentalForceLongPolling: true, experimentalAutoDetectLongPolling: false, merge: true });
+    auth.useEmulator(viaProxy ? location.origin : 'http://127.0.0.1:9299', { disableWarnings: true });
+    db.useEmulator(viaProxy ? location.hostname : '127.0.0.1', viaProxy ? 5058 : 8282);
+    console.info('[firebase] using local emulator suite' + (viaProxy ? ' (via dev proxy)' : ''));
   }
 
   // Offline persistence — lets the PWA read/write while offline and sync on
@@ -37,6 +43,8 @@
     db: db,
     get uid() { return uid; },
     signInGoogle: function () {
+      // Local emulator: an anonymous test user, no Google round trip.
+      if (window.USE_EMULATOR) return auth.signInAnonymously();
       var provider = new firebase.auth.GoogleAuthProvider();
       return auth.signInWithPopup(provider).catch(function (e) {
         console.error('sign-in failed', e);
@@ -93,7 +101,10 @@
   // Wire the overlay buttons once the DOM exists.
   function wireButtons() {
     var login = document.getElementById('btn-login');
-    if (login) login.addEventListener('click', function () { window.fb.signInGoogle(); });
+    if (login) {
+      if (window.USE_EMULATOR) login.textContent = 'Lokal anmelden (Testnutzer)';
+      login.addEventListener('click', function () { window.fb.signInGoogle(); });
+    }
     var signout = document.getElementById('btn-signout');
     if (signout) signout.addEventListener('click', function () { window.fb.signOut(); });
   }

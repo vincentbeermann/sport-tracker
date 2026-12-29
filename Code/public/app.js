@@ -1,45 +1,33 @@
-// Sport tracker - SPA shell.
+// Sport - SPA shell.
 // Hash-based router. Each module is loaded as a separate file and registered here.
+
+window.APP_VERSION = '19'; // keep in step with CACHE_VERSION in sw.js
 
 const view = document.getElementById('view');
 const screenTitle = document.getElementById('screen-title');
 const tabbar = document.getElementById('tabbar');
 
 const views = {
-  run: {
-    title: 'Running',
-    render: () => window.RunModule.render(),
-    onLeave: () => window.RunModule.reset(),
+  zirkel: {
+    title: 'Zirkel',
+    render: () => window.CircuitModule.render(),
+    onLeave: () => window.CircuitModule.reset(),
   },
-  yoga: {
-    title: 'Yoga',
-    render: () => window.YogaModule.render(),
-    onLeave: () => window.YogaModule.reset(),
-  },
-  kb: {
-    title: 'Kettlebell HIIT',
-    render: () => window.KbModule.render(),
-    onLeave: () => window.KbModule.reset(),
-  },
-  gym: {
-    title: 'Gym - Full Body',
-    render: () => window.GymModule.render(),
-    onLeave: () => window.GymModule.reset(),
-  },
-  dashboard: {
-    title: 'Dashboard',
-    render: () => window.DashboardModule.render(),
+  mehr: {
+    title: 'Mehr',
+    render: () => window.MoreModule.render(),
     onLeave: () => {},
   },
 };
 
-const DEFAULT_ROUTE = 'dashboard';
+const DEFAULT_ROUTE = 'zirkel';
 let currentRouteName = null;
 
 function navigate(route) {
   if (!views[route]) route = DEFAULT_ROUTE;
+  // A running workout pins the app to the timer: it cannot be left by accident.
+  if (window.CircuitModule.isActive()) route = 'zirkel';
 
-  // Run leave hook for previous module (so e.g. KB timer can stop)
   if (currentRouteName && currentRouteName !== route && views[currentRouteName]?.onLeave) {
     try { views[currentRouteName].onLeave(); } catch (e) { console.warn('onLeave error', e); }
   }
@@ -71,13 +59,11 @@ window.addEventListener('hashchange', () => {
 window.bootApp = function () {
   window.__booted = true;
   navigate(currentRoute());
-  // Keep the push token alive (iOS tokens expire) — silent if not yet permitted.
-  if (window.Reminders && window.Reminders.refresh) window.Reminders.refresh();
 };
 
 // window.api is provided by storage.js (Firestore-backed, offline-capable)
 
-// Lightweight toast for save confirmations
+// Lightweight toast for short confirmations
 window.showToast = function (msg) {
   const t = document.createElement('div');
   t.className = 'toast';
