@@ -7,7 +7,7 @@ to back, then a rest, then the next round. He uses it on an iPhone as an
 installed PWA. UI language: German (exercise names in English).
 
 - Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`),
-  version 19 since 2026-12-29.
+  version 20 since 2026-12-29.
 - Repo: `vincentbeermann/sport-tracker` (public).
 - Side project, not research. Build when there is appetite.
 
@@ -194,6 +194,14 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
   ("Mehr" shows the reminder card as not available locally, the timer screen
   loads, no script errors). Not testable locally: permission, token and a real
   push (there is no FCM emulator).
+- Published the same evening with Vincent's go-ahead: PR #9 merged, hosting
+  deployed. Checked online: version 20, all 20 files (app shell plus the
+  messaging service worker) answer 200 and are byte-identical to `main`. The
+  clock change is merged in the `takt` repository (PR #8 there).
+- Not done at that point, all three by Vincent: the token of the clock must
+  cover this repository, `wecker.gs` must be pasted and `setup()` run again,
+  and the reminder must be switched on under "Mehr" in the installed app. No
+  run of `reminder.yml` has happened yet.
 
 ### 2026-12-29: version 19, circuit timer
 - Reworked from a four-module tracker into a guided circuit timer. Vincent
