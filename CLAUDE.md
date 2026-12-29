@@ -171,12 +171,9 @@ together. Only with Vincent's explicit go-ahead. `deploy.sh` is the old GitHub
 Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
 ## Open
-- Google sign-in on <https://zirkel-vb.web.app> needs that domain in the
-  Firebase console (Authentication, Settings, Authorized domains). On
-  2026-12-29 the list held only `localhost`, `sport-tracker-vb.firebaseapp.com`
-  and `sport-tracker-vb.web.app`; creating the Hosting site did not add the
-  new one. Only Vincent can add it. Read the list without signing in:
-  `curl "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey from firebase-config.js>"`.
+- Google sign-in on the new address is not yet confirmed on the iPhone. The
+  domain is authorized (see the log) and the sign-in flow reaches Google's
+  page from there; nobody has completed a sign-in on it yet.
 - The old address still serves the app. Once Vincent uses the new one, the old
   site can become a redirect (its own `hosting` entry with `redirects`), so
   that only one address is in use.
@@ -219,6 +216,17 @@ also means signing in and switching the reminder on again.
   `firebase.json` now lists both sites, the reminder links to the new address.
   Checked online: both addresses serve version 21, all 26 files identical to
   the repository. No version bump (no served file changed).
+- Sign-in did nothing on the new address: creating a Hosting site does not
+  add it to the authorized domains of Firebase Authentication. Added
+  `zirkel-vb.web.app` at Vincent's request with the Firebase CLI's own
+  function (`updateAuthDomains` in `firebase-tools/lib/gcp/auth.js`, called
+  from a small node script with the CLI's stored login; the list is replaced
+  as a whole, so read it first and send all entries). The list is now
+  `localhost`, `sport-tracker-vb.firebaseapp.com`, `sport-tracker-vb.web.app`,
+  `zirkel-vb.web.app`. Read it without signing in:
+  `curl "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey from firebase-config.js>"`.
+  Checked: `signInWithRedirect` from the new address now reaches Google's
+  sign-in page instead of failing.
 
 ### 2026-12-29: version 21, renamed to Zirkel
 - Vincent asked for a rebranding: name "Zirkel", the look of the family with
