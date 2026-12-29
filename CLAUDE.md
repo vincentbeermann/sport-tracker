@@ -7,7 +7,7 @@ to back, then a rest, then the next round. He uses it on an iPhone as an
 installed PWA. UI language: German (exercise names in English).
 
 - Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`),
-  version 20 since 2026-12-29. The address, the repository, the Firebase
+  version 21 since 2026-12-29. The address, the repository, the Firebase
   project and this folder keep the old name "sport".
 - Repo: `vincentbeermann/sport-tracker` (public).
 - Side project, not research. Build when there is appetite.
@@ -206,6 +206,15 @@ also means signing in and switching the reminder on again.
 - Tested in the local emulator at phone size: login card, start screen,
   "Mehr", a running workout (work and rest), the armed end button, the done
   screen; both fonts load; no script errors.
+- Published the same evening with Vincent's go-ahead (PR #12, hosting
+  deployed). Checked online: version 21, all 24 files answer 200 and are
+  byte-identical to `main`, the page shows the new name and icon and makes no
+  request to Google.
+- Found while checking: the start address `/` and the icons were served with
+  `max-age=3600` (the no-cache rule in `firebase.json` only matched file names
+  with an extension), so a browser could show the old page for up to an hour
+  after a deploy. Fixed with a rule for `/` and for `png`. 600 and Takt have
+  the same gap; not touched from here.
 
 ### 2026-12-29: version 20, one reminder
 - Vincent, the evening version 19 went live: a push after all, Tuesday and
