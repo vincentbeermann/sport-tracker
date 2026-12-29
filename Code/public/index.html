@@ -43,9 +43,11 @@
   <script src="vendor/firebase-app-compat.js"></script>
   <script src="vendor/firebase-auth-compat.js"></script>
   <script src="vendor/firebase-firestore-compat.js"></script>
+  <script src="vendor/firebase-messaging-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script src="firebase-init.js"></script>
   <script src="settings.js"></script>
+  <script src="messaging.js"></script>
 
   <script src="storage.js"></script>
   <script src="exercises.js"></script>
@@ -78,11 +80,6 @@
         navigator.serviceWorker.register('sw.js').catch(err => {
           console.warn('SW registration failed:', err);
         });
-        // Push reminders were removed on 2026-12-29: drop the messaging worker
-        // that earlier versions registered for them.
-        navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => {
-          if (r.scope.indexOf('firebase-cloud-messaging-push-scope') !== -1) r.unregister();
-        })).catch(() => {});
       });
     }
   </script>

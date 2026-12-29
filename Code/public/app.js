@@ -1,7 +1,7 @@
 // Sport - SPA shell.
 // Hash-based router. Each module is loaded as a separate file and registered here.
 
-window.APP_VERSION = '19'; // keep in step with CACHE_VERSION in sw.js
+window.APP_VERSION = '20'; // keep in step with CACHE_VERSION in sw.js
 
 const view = document.getElementById('view');
 const screenTitle = document.getElementById('screen-title');
@@ -59,6 +59,9 @@ window.addEventListener('hashchange', () => {
 window.bootApp = function () {
   window.__booted = true;
   navigate(currentRoute());
+  // Keep the push token alive (iOS rotates it); does nothing unless the
+  // reminder was switched on under "Mehr".
+  if (window.Reminders && window.Reminders.refresh) window.Reminders.refresh();
 };
 
 // window.api is provided by storage.js (Firestore-backed, offline-capable)

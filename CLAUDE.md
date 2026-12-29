@@ -16,13 +16,18 @@ installed PWA. UI language: German (exercise names in English).
   and statistics never helped him; the old tracker fell asleep in mid-2026,
   while the meditation app 600 survived because it is used during the sit
   (timer and bell). So: no dashboard, no streak, no heatmap, no set logger, no
-  reminders, no planner. Do not add them back.
+  planner. Do not add them back.
+- **One reminder, and it is a question.** The same evening Vincent asked for
+  it after all: Tuesday and Thursday, "has there been a workout today?", and
+  only if none is stored for that day. That is the whole of it. No second
+  reminder, no count ("2 of 2 this week"), no streak wording, no morning note.
+  When 600 reminded him twice a day he found it too much within a week.
 - Planning and the weekly overview live in `side-goals` ("Takt"). Nothing of
   that is duplicated here.
 - A workout must survive a reload and a locked phone, and no signal may sound
   twice.
 
-## Architecture (version 19)
+## Architecture (version 20)
 No build step. Vanilla JS, one global per file, loaded by `index.html` in order.
 
 ```
@@ -36,13 +41,17 @@ Code/
     settings.js           window.Settings: device-local values (sound, lockSignal, circuit)
     firebase-config.js    Web config; USE_EMULATOR = true on localhost
     firebase-init.js      Auth (Google), Firestore with offline persistence, login overlay
+    messaging.js          window.Reminders: push permission, token under users/{uid}/pushTokens
+    firebase-messaging-sw.js  Shows the push when the app is closed (own scope, next to sw.js)
     sw.js                 Offline cache. CACHE_VERSION must match APP_VERSION; list new files in APP_SHELL
     modules/
       signal.js           window.Signal: the tones, live and as a pre-rendered track (ported from Bell in 600)
       circuit.js          Main screen: setup, running workout, done; segment queue, persistence
-      more.js             "Mehr": sound switches, sound test, export
-    vendor/               Firebase compat SDK (app, auth, firestore)
+      more.js             "Mehr": sound switches, sound test, the reminder switch, export
+    vendor/               Firebase compat SDK (app, auth, firestore, messaging)
   legacy/                 The Express server of version 1. Unused.
+scripts/send-reminders.mjs  The sender of the reminder (runs in GitHub Actions)
+.github/workflows/reminder.yml  Starts the sender; `workflow_dispatch` only
 firestore.rules           /users/{uid}/{collection}/{docId}: owner only
 ```
 
@@ -95,9 +104,36 @@ A finished workout writes one document, nothing in the app reads it back:
 ```
 Ended by hand within the first minute: nothing is written. Documents of the old
 tracker (`module` run / yoga / kb / gym, with `sets`, `notes`, `variant`,
-`distance`), `meta/plan` and `pushTokens` are still in Firestore, untouched and
-no longer shown. "Mehr" can export all sessions as JSON. The app has no way to
-delete data.
+`distance`) and `meta/plan` are still in Firestore, untouched and no longer
+shown. "Mehr" can export all sessions as JSON. The app has no way to delete
+data. `pushTokens` holds one document per device that switched the reminder
+on; the sender deletes a token only when FCM reports it as no longer
+registered.
+
+### Reminder
+About 18:00 Berlin time on Tuesday and Thursday, one push: "Zirkel heute?",
+only to someone with no session stored for that day (a workout ended by hand
+counts as one). Switched on once per device under "Mehr" (needs the installed
+app on the iPhone); `Reminders.refresh()` at every launch keeps the token
+alive.
+
+The rule lives in two places that must agree: the clock asks for these times,
+and the sender (`dueNow()` in `scripts/send-reminders.mjs`) sends only on those
+two days from 14h, whatever starts it. A manual "Run workflow" follows the same
+rule unless "force" is ticked (then it also ignores a workout of today).
+Dry run: `node scripts/send-reminders.mjs --selftest`.
+
+The clock is NOT GitHub's cron (its runs start hours late, and in a public
+repository GitHub switches a scheduled workflow off after 60 days without
+activity, which killed the old reminder in August 2026). It is the Google Apps
+Script "Wecker" in Vincent's Google account (source: `scripts/wecker.gs` in the
+`takt` repository, `~/Documents/active/side-goals`), which starts `reminder.yml`
+through the GitHub API. Its token (script property `GITHUB_TOKEN`) must cover
+this repository with "Actions: read and write".
+
+This repository is public, and so are the logs of its workflow runs: the
+sender logs counts only, never a user id or a token. Secret
+`FCM_SERVICE_ACCOUNT` is set by Vincent only; never print or commit the key.
 
 ## Local development
 ```sh
@@ -138,10 +174,26 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 - The icons and the fonts from the Google CDN are still those of the tracker.
 - `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
   versions 1 and 2.
-- The GitHub Actions secret `FCM_SERVICE_ACCOUNT` and the service-account key
-  behind it are no longer used by anything and can be removed by Vincent.
+- The reminder has never sent a real push in this form. The secret
+  `FCM_SERVICE_ACCOUNT` dates from 2026-06-19; whether its key still works
+  shows on the first forced run of `reminder.yml`.
 
 ## Log
+
+### 2026-12-29: version 20, one reminder
+- Vincent, the evening version 19 went live: a push after all, Tuesday and
+  Thursday, asking whether there has been a workout, only if there was none.
+  Rebuilt slim from what was removed that morning: `messaging.js`, the
+  messaging service worker and the SDK file are back from version 18; the
+  sender and the workflow are new (two days, one text, no plan, no morning
+  slot, no cron). The line in `index.html` that unregistered the messaging
+  worker is gone again.
+- Tested: `--selftest` (days), a local run on a Tuesday evening (it passed
+  the gate and stopped at the `firebase-admin` package, which is not installed
+  locally), the app in the local emulator
+  ("Mehr" shows the reminder card as not available locally, the timer screen
+  loads, no script errors). Not testable locally: permission, token and a real
+  push (there is no FCM emulator).
 
 ### 2026-12-29: version 19, circuit timer
 - Reworked from a four-module tracker into a guided circuit timer. Vincent

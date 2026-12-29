@@ -1,5 +1,5 @@
-// "Mehr" - the few things around the timer: sound switches, a sound test and
-// the export of what is stored. No statistics, no history.
+// "Mehr" - the few things around the timer: sound switches, a sound test, the
+// one reminder and the export of what is stored. No statistics, no history.
 
 window.MoreModule = (function () {
   function el(tag, cls, text) {
@@ -20,6 +20,47 @@ window.MoreModule = (function () {
     return row;
   }
 
+  // One push on Tuesday and Thursday evening, only if no workout is stored for
+  // that day (scripts/send-reminders.mjs decides). Here: switch it on once.
+  function reminderCard() {
+    var card = el('div', 'card');
+    var R = window.Reminders;
+    var supported = R && R.supported;
+    var perm = R ? R.permission() : 'unsupported';
+    var what = 'Dienstag und Donnerstag am Abend eine Frage, nur wenn an dem Tag noch kein Workout gespeichert ist.';
+
+    var status;
+    if (!supported) {
+      status = perm === 'unsupported'
+        ? 'In diesem Browser nicht verfügbar.'
+        : 'Hier nicht verfügbar (nur in der installierten App, nicht in der lokalen Entwicklung).';
+    } else if (perm === 'granted') {
+      status = 'Auf diesem Gerät an. ' + what;
+    } else if (perm === 'denied') {
+      status = 'In den Systemeinstellungen blockiert. Erlaube dort Mitteilungen für Sport.';
+    } else {
+      status = what;
+    }
+
+    card.appendChild(el('h3', null, 'Erinnerung'));
+    card.appendChild(el('p', 'muted more-note', status));
+    if (supported && perm === 'default') {
+      var btn = el('button', 'secondary', 'Erinnerung einschalten');
+      btn.type = 'button';
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        btn.textContent = 'Wird eingeschaltet …';
+        var res = await window.Reminders.enable();
+        if (res && res.ok) window.showToast('Erinnerung ist an');
+        else if (res && res.reason === 'permission') window.showToast('Mitteilungen nicht erlaubt');
+        else window.showToast('Einschalten fehlgeschlagen');
+        card.replaceWith(reminderCard());
+      });
+      card.appendChild(btn);
+    }
+    return card;
+  }
+
   function render() {
     var root = el('div', 'view');
 
@@ -38,6 +79,8 @@ window.MoreModule = (function () {
     });
     sound.appendChild(test);
     root.appendChild(sound);
+
+    root.appendChild(reminderCard());
 
     var data = el('div', 'card');
     data.appendChild(el('h3', null, 'Daten'));
