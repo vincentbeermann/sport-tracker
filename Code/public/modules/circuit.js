@@ -192,7 +192,7 @@ window.CircuitModule = (function () {
     var wrap = document.createElement('div');
 
     var card = el('div', 'card');
-    card.appendChild(el('h3', null, 'Zirkel'));
+    card.appendChild(el('h3', null, 'Ablauf'));
     var sum = el('p', 'muted circuit-summary', summary());
     card.appendChild(sum);
 

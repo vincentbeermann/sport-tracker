@@ -18,7 +18,7 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
   const d = payload.data || payload.notification || {};
-  const title = d.title || 'Sport';
+  const title = d.title || 'Zirkel';
   const options = {
     body: d.body || 'Zeit für eine Einheit.',
     icon: 'icon-192.png',

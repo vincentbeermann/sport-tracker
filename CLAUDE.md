@@ -1,13 +1,14 @@
 # side-sport-webapp
 
 ## Overview
-"Sport" is Vincent's circuit timer for strength training at home: kettlebell
+"Zirkel" (until version 20: "Sport") is Vincent's circuit timer for strength training at home: kettlebell
 (20 kg), gymnastic rings, hangboard, twice a week. All exercises of a round back
 to back, then a rest, then the next round. He uses it on an iPhone as an
 installed PWA. UI language: German (exercise names in English).
 
 - Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`),
-  version 20 since 2026-12-29.
+  version 20 since 2026-12-29. The address, the repository, the Firebase
+  project and this folder keep the old name "sport".
 - Repo: `vincentbeermann/sport-tracker` (public).
 - Side project, not research. Build when there is appetite.
 
@@ -27,7 +28,7 @@ installed PWA. UI language: German (exercise names in English).
 - A workout must survive a reload and a locked phone, and no signal may sound
   twice.
 
-## Architecture (version 20)
+## Architecture (version 21)
 No build step. Vanilla JS, one global per file, loaded by `index.html` in order.
 
 ```
@@ -171,7 +172,6 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
   from version 18 on the installed iPhone app). The built-in browser of the
   Claude app cannot register a service worker on any site (it fails the same
   way on the live 600 app), so this needs the phone or a normal browser.
-- The icons and the fonts from the Google CDN are still those of the tracker.
 - `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
   versions 1 and 2.
 - The reminder has not yet been started by the clock. A forced run sent a
@@ -181,7 +181,31 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
   `workflow_dispatch` run of `reminder.yml` at that time: none means the clock
   (token or `setup()`), a run with `sent=0` means the token on the phone.
 
+## Look
+One family with 600 and Takt: the same blue-black base (`--bg: #05060a`) and
+the same type, Cormorant Garamond for titles, exercise names and numbers,
+Inter for text, both served from `vendor/fonts/` (no request to Google). The
+app's own colour is a warm coral (`--accent: #ff9e88`; 600 has sage, Takt has
+sand). Work is coral, rest is blue (`--info`). Because coral is close to red,
+the armed "Sicher?" button is filled in `--danger`, not just red text.
+
+The icon is six dots in a ring, one per exercise of a round, the top one
+bright: `python3 scripts/make-icon.py` (needs Pillow) writes `icon-192.png`
+and `icon-512.png`. On an iPhone the name and icon of an installed app do not
+update: the app has to be removed from the home screen and added again, which
+also means signing in and switching the reminder on again.
+
 ## Log
+
+### 2026-12-29: version 21, renamed to Zirkel
+- Vincent asked for a rebranding: name "Zirkel", the look of the family with
+  600 and Takt, coral accent, a ring of six dots as icon. Fonts moved from the
+  Google CDN into the app; emojis in the tab bar and the login card are gone.
+  Technical names (repository, Firebase project, storage keys, cache name)
+  stay "sport" on purpose: renaming them would lose the installed state.
+- Tested in the local emulator at phone size: login card, start screen,
+  "Mehr", a running workout (work and rest), the armed end button, the done
+  screen; both fonts load; no script errors.
 
 ### 2026-12-29: version 20, one reminder
 - Vincent, the evening version 19 went live: a push after all, Tuesday and
