@@ -6,9 +6,11 @@
 to back, then a rest, then the next round. He uses it on an iPhone as an
 installed PWA. UI language: German (exercise names in English).
 
-- Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`),
-  version 21 since 2026-12-29. The address, the repository, the Firebase
-  project and this folder keep the old name "sport".
+- Live: <https://zirkel-vb.web.app>, version 21 since 2026-12-29. It is a
+  second Hosting site (`zirkel-vb`) in the Firebase project `sport-tracker-vb`;
+  the old address <https://sport-tracker-vb.web.app> still serves the same app.
+  The repository, the Firebase project and this folder keep the old name
+  "sport".
 - Repo: `vincentbeermann/sport-tracker` (public).
 - Side project, not research. Build when there is appetite.
 
@@ -159,11 +161,25 @@ export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
 cd ~/Documents/passive/side-sport-webapp
 firebase deploy --only hosting --project sport-tracker-vb
 ```
+That deploys both Hosting sites listed in `firebase.json` (`zirkel-vb` and
+`sport-tracker-vb`), each with the same files and headers. A web address is its
+own world in the browser: sign-in, settings, the running workout, the push
+permission and the installed app belong to one address and do not carry over.
+
 Before deploying: bump `APP_VERSION` (app.js) and `CACHE_VERSION` (sw.js)
 together. Only with Vincent's explicit go-ahead. `deploy.sh` is the old GitHub
 Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
 ## Open
+- Google sign-in on <https://zirkel-vb.web.app> needs that domain in the
+  Firebase console (Authentication, Settings, Authorized domains). On
+  2026-12-29 the list held only `localhost`, `sport-tracker-vb.firebaseapp.com`
+  and `sport-tracker-vb.web.app`; creating the Hosting site did not add the
+  new one. Only Vincent can add it. Read the list without signing in:
+  `curl "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey from firebase-config.js>"`.
+- The old address still serves the app. Once Vincent uses the new one, the old
+  site can become a redirect (its own `hosting` entry with `redirects`), so
+  that only one address is in use.
 - Not testable from the Mac: the signals on a locked iPhone, and whether the
   signal track pauses music that another app is playing. If it does, the switch
   "Auch bei gesperrtem Telefon" under "Mehr" turns the track off.
@@ -196,6 +212,13 @@ update: the app has to be removed from the home screen and added again, which
 also means signing in and switching the reminder on again.
 
 ## Log
+
+### 2026-12-29: the address zirkel-vb.web.app
+- Vincent wanted the app under its new name. Created the Hosting site
+  `zirkel-vb` in the same Firebase project (same data, same sign-in);
+  `firebase.json` now lists both sites, the reminder links to the new address.
+  Checked online: both addresses serve version 21, all 26 files identical to
+  the repository. No version bump (no served file changed).
 
 ### 2026-12-29: version 21, renamed to Zirkel
 - Vincent asked for a rebranding: name "Zirkel", the look of the family with
