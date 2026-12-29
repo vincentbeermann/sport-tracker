@@ -6,9 +6,8 @@
 to back, then a rest, then the next round. He uses it on an iPhone as an
 installed PWA. UI language: German (exercise names in English).
 
-- Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`).
-  The live site still runs version 18, the old tracker. Version 19 (this
-  rework) is on the branch `circuit-timer`, not pushed, not deployed.
+- Live: <https://sport-tracker-vb.web.app> (Firebase project `sport-tracker-vb`),
+  version 19 since 2026-12-29.
 - Repo: `vincentbeermann/sport-tracker` (public).
 - Side project, not research. Build when there is appetite.
 
@@ -131,6 +130,11 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 - Not testable from the Mac: the signals on a locked iPhone, and whether the
   signal track pauses music that another app is playing. If it does, the switch
   "Auch bei gesperrtem Telefon" under "Mehr" turns the track off.
+- Not checked after the deploy of version 19: Google sign-in and the writes to
+  the real Firestore, and the service worker (first install, and the update
+  from version 18 on the installed iPhone app). The built-in browser of the
+  Claude app cannot register a service worker on any site (it fails the same
+  way on the live 600 app), so this needs the phone or a normal browser.
 - The icons and the fonts from the Google CDN are still those of the tracker.
 - `Code/legacy/`, `Code/serve.sh`, `deploy.sh` and `backups/` are leftovers of
   versions 1 and 2.
@@ -139,7 +143,7 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
 ## Log
 
-### 2026-12-29: version 19, circuit timer (branch `circuit-timer`, local only)
+### 2026-12-29: version 19, circuit timer
 - Reworked from a four-module tracker into a guided circuit timer. Vincent
   chose the six exercises, 40 s / 15 s, 3 rounds with 2 min rest, no warm-up,
   and to store date and duration of a finished workout.
@@ -153,6 +157,11 @@ Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 - Tested in the local emulator at phone size: a full default workout in real
   time, pause, skip, end, reload mid-workout, the stored document, the content
   of the signal track. See "Open" for what could not be tested.
+- Published the same day with Vincent's go-ahead: PR #7 merged into `main`,
+  hosting deployed. Checked online: `APP_VERSION` 19 and `CACHE_VERSION`
+  `sport-firebase-v19`, all 18 files of the app shell answer 200 and are
+  byte-identical to `main`, the nine removed files answer 404, the page loads
+  to the login overlay.
 
 ### 2026-06-18 to 2026-06-23
 - Moved from localStorage + GitHub Pages to Firebase (hosting, Firestore, Google
