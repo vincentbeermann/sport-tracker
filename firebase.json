@@ -50,43 +50,20 @@
     },
     {
       "site": "sport-tracker-vb",
-      "public": "Code/public",
+      "public": "Code/moved",
       "ignore": [
-        "firebase.json",
-        "**/.*",
-        "**/node_modules/**",
-        "legacy/**"
+        "**/.*"
+      ],
+      "redirects": [
+        {
+          "source": "**",
+          "destination": "https://zirkel-vb.web.app/",
+          "type": 302
+        }
       ],
       "headers": [
         {
-          "source": "**/*.@(js|css|html|webmanifest|png)",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "no-cache"
-            }
-          ]
-        },
-        {
-          "source": "/",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "no-cache"
-            }
-          ]
-        },
-        {
-          "source": "sw.js",
-          "headers": [
-            {
-              "key": "Cache-Control",
-              "value": "no-cache"
-            }
-          ]
-        },
-        {
-          "source": "firebase-messaging-sw.js",
+          "source": "**",
           "headers": [
             {
               "key": "Cache-Control",
