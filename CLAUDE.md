@@ -171,9 +171,6 @@ together. Only with Vincent's explicit go-ahead. `deploy.sh` is the old GitHub
 Pages deploy (it pushes `main` and force-pushes `gh-pages`): do not run it.
 
 ## Open
-- Google sign-in on the new address is not yet confirmed on the iPhone. The
-  domain is authorized (see the log) and the sign-in flow reaches Google's
-  page from there; nobody has completed a sign-in on it yet.
 - The old address still serves the app. Once Vincent uses the new one, the old
   site can become a redirect (its own `hosting` entry with `redirects`), so
   that only one address is in use.
@@ -227,6 +224,7 @@ also means signing in and switching the reminder on again.
   `curl "https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=<apiKey from firebase-config.js>"`.
   Checked: `signInWithRedirect` from the new address now reaches Google's
   sign-in page instead of failing.
+  Vincent then signed in on the new address himself (his word, same evening).
 
 ### 2026-12-29: version 21, renamed to Zirkel
 - Vincent asked for a rebranding: name "Zirkel", the look of the family with
